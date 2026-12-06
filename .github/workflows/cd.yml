@@ -1,0 +1,49 @@
+name: CD
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-prodcution
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: us-east-1
+  EKS_CLUSTER_NAME: rdicidr
+  IMAGE: 701109631751.dkr.ecr.eu-west-1.amazonaws.com/rdicidr:${{GITHUB_SHA}}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: codebase/rdicidr-0.1.0
+    steps:
+      - name : Checkout code
+        uses: actions/checkout@v3
+      - name: aws authentication
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::701109631751:role/eksctl-rdicidr-cluster-ServiceRole-jQFxABc2hSlp
+          aws-region: ${{ env.AWS_REGION }}
+      - name: login into ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+      - name: build and push docker image
+        id: build-image
+        run: |
+          docker build -t $IMAGE .
+          docker push $IMAGE
+      - name: deploy to EKS
+        uses: aws-actions/amazon-eks-deploy-kubectl@v1
+        with:
+          cluster-name: ${{ env.EKS_CLUSTER_NAME }}
+          region: ${{ env.AWS_REGION }}
+          manifests: |
+            kustomize build assessment-cc-devops-kubernetes-sr-01/overlays/eks | kubectl apply -f -          
