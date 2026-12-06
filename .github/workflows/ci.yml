@@ -1,0 +1,45 @@
+name: Node.js CI
+
+on:
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Use Node.js
+      uses: actions/setup-node@v4
+      with:
+        cache: 'npm'
+
+    - name: install
+      run: npm install
+      id: install
+
+    - name: lint
+      run: npm run lint
+      id: lint
+
+    - name: test
+      run: CI=true npm run test
+      id: test
+
+    - name: build
+      run: npm run build
+      id: build
+
+    - name: summary
+      if: always()
+      run: |
+
+      {
+        echo " install: ${{ steps.install.outcome }}|"
+        echo " lint: ${{ steps.lint.outcome }}  |"
+        echo " test: ${{ steps.test.outcome }}  |"
+        echo " build: ${{ steps.build.outcome }} | "
+      } >> "$GITHUB_STEP_SUMMARY"
