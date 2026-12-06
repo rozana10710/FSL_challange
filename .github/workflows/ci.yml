@@ -12,7 +12,7 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Use Node.js
+    - name: Use Node.jss
       uses: actions/setup-node@v4
       with:
         cache: 'npm'
@@ -36,9 +36,8 @@ jobs:
     - name: summary
       if: always()
       run: |
-
       {
-        echo " install: ${{ steps.install.outcome }}|"
+        echo " install: ${{ steps.install.outcome }} |"
         echo " lint: ${{ steps.lint.outcome }}  |"
         echo " test: ${{ steps.test.outcome }}  |"
         echo " build: ${{ steps.build.outcome }} | "
