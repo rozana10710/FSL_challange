@@ -1,0 +1,53 @@
+
+name: Node.js CI
+
+on:
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  CI_JOB:
+
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: codebase/rdicidr-0.1.0
+
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: set up node
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: codebase/rdicidr-0.1.0/.npmrc
+        cache: 'npm'
+        cache-dependency-path: codebase/rdicidr-0.1.0/package-lock.json
+
+    - name: install
+      id: install
+      run: npm install
+
+    - name: lint
+      id: lint
+      if : steps.install.outcome == 'success'
+      run: npm run lint
+
+
+    - name: test
+      id: test
+      if : steps.install.outcome == 'success'
+      run: CI=true npm run test
+
+    - name: build
+      id: build
+      if : steps.install.outcome == 'success'
+      run: npm run build
+
+    - name: summary
+      if: always()
+      run: |
+        echo "Installation outcome: ${{ steps.install.outcome }}"
+        echo "Linting outcome: ${{ steps.lint.outcome }}"
+        echo "Testing outcome: ${{ steps.test.outcome }}"
+        echo "Build outcome: ${{ steps.build.outcome }}"
